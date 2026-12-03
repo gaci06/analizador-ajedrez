@@ -73,3 +73,11 @@ Comando de build: `npm run build`. Directorio de salida: `dist`. La carpeta `fun
 - Comparar las estadísticas por periodos (antes y después de cambiar tu forma de entrenar).
 - Clasificar el tipo de error (pieza colgada, mate no visto, cambio malo).
 - Cargar los puzzles desde la caché sin tener que calcular antes las estadísticas.
+
+## Cómo se hizo
+
+Proyecto personal para analizar mis propias partidas y entrenar con mis errores. La idea, el planteamiento de cada fase, las pruebas y la interpretación de los datos son míos. Gran parte del código se escribió con ayuda de IA (Claude).
+
+## Licencia
+
+[GPL-3.0](LICENSE). La app usa [Stockfish.js](https://github.com/nmrugg/stockfish.js), que se distribuye bajo GPL-3.0, así que este proyecto también.
