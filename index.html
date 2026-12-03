@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analizador de partidas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="band top">
+      <h1>Analizador de partidas</h1>
+      <form id="form" class="row">
+        <label class="field">Usuario de Chess.com
+          <input id="user" autocomplete="username" required placeholder="tu_usuario" />
+        </label>
+        <label class="field">Meses
+          <select id="months">
+            <option value="1">Último</option>
+            <option value="3" selected>3</option>
+            <option value="6">6</option>
+            <option value="12">12</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">Cargar partidas</button>
+      </form>
+      <p id="status" class="status" role="status"></p>
+    </header>
+
+    <main class="band layout">
+      <section class="side">
+        <div class="row between">
+          <h2>Tus partidas</h2>
+          <select id="tclass" aria-label="Ritmo">
+            <option value="all">Todos los ritmos</option>
+            <option value="bullet">Bullet</option>
+            <option value="blitz">Blitz</option>
+            <option value="rapid">Rápidas</option>
+            <option value="daily">Diarias</option>
+          </select>
+        </div>
+        <div id="list" class="list"><p class="empty">Escribe tu usuario y carga tus partidas.</p></div>
+        <details class="paste">
+          <summary>…o pega un PGN</summary>
+          <form id="pgnform">
+            <textarea id="pgn" rows="6" placeholder="[Event &quot;Live Chess&quot;] 1. e4 e5 …"></textarea>
+            <button type="submit">Analizar PGN</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="viewer" class="viewer" hidden>
+        <h2 id="gtitle"></h2>
+        <div class="stage">
+          <div class="evalbar" aria-hidden="true"><div id="evalfill" class="evalfill"></div></div>
+          <div id="board" class="board"></div>
+        </div>
+        <div class="row between info">
+          <span id="plyinfo"></span>
+          <strong id="evaltext" class="evaltext">…</strong>
+        </div>
+        <div class="row controls">
+          <button id="first" aria-label="Inicio">⏮</button>
+          <button id="prev" aria-label="Anterior">◀</button>
+          <button id="next" aria-label="Siguiente">▶</button>
+          <button id="last" aria-label="Final">⏭</button>
+          <button id="flip">Girar</button>
+          <button id="nexterr" title="Atajo: tecla E">Siguiente error</button>
+        </div>
+        <div id="verdict" class="verdict" hidden></div>
+        <div id="summary" class="summary"></div>
+        <svg id="graph" class="graph" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfica de evaluación"></svg>
+        <div class="row between opts">
+          <label class="check"><input id="showbest" type="checkbox" /> Mostrar mejor jugada</label>
+          <label>Profundidad
+            <select id="depth">
+              <option value="6">6 (muy rápido)</option>
+              <option value="8">8 (rápido)</option>
+              <option value="10">10</option>
+              <option value="12" selected>12</option>
+              <option value="16">16 (lento)</option>
+            </select>
+          </label>
+        </div>
+        <p id="progress" class="progress"></p>
+        <div id="moves" class="moves"></div>
+      </section>
+    </main>
+
+    <section class="band stats" id="stats">
+      <div class="inner">
+        <h2>Tus patrones de error</h2>
+        <p class="note">Analiza tus partidas más recientes (respeta el filtro de ritmo de la lista). Cada partida se analiza una sola vez: la siguiente vez sale de la caché.</p>
+        <div class="row">
+          <label class="field">Partidas
+            <select id="snum">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </label>
+          <label class="field">Profundidad
+            <select id="sdepth">
+              <option value="6">6 (muy rápido)</option>
+              <option value="8" selected>8</option>
+              <option value="10">10 (lento)</option>
+            </select>
+          </label>
+          <button id="srun" class="primary">Calcular estadísticas</button>
+          <button id="sstop" hidden>Detener</button>
+        </div>
+        <p id="sprogress" class="progress" role="status"></p>
+        <div id="sresults"></div>
+      </div>
+    </section>
+    <section class="band train" id="train">
+      <div class="inner">
+        <h2>Entrena con tus errores</h2>
+        <p class="note">Cada puzzle es una posición real de tus partidas justo antes de equivocarte. Vale la jugada del motor o cualquier otra que no pierda más de 10 puntos de % de victoria. Salen de las partidas de la última estadística calculada.</p>
+        <div class="row">
+          <label class="field">Errores
+            <select id="tkind">
+              <option value="blunders">Solo errores graves (??)</option>
+              <option value="all">Errores y errores graves (? y ??)</option>
+            </select>
+          </label>
+          <label class="check"><input id="thide" type="checkbox" checked /> Ocultar dominados (2 aciertos seguidos)</label>
+          <button id="tstart" class="primary">Empezar</button>
+        </div>
+        <p id="tmsg" class="progress"></p>
+        <div id="tarea" class="tarea" hidden>
+          <div class="tboardwrap"><div id="tboard" class="board tboard"></div></div>
+          <div class="tside">
+            <p id="tcount" class="progress"></p>
+            <p id="tprompt"></p>
+            <p id="tfeedback" class="tfeedback" role="status"></p>
+            <div class="row">
+              <button id="thint">Pista</button>
+              <button id="tsolution">Ver solución</button>
+              <button id="tnext" class="primary">Saltar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
