@@ -1,6 +1,7 @@
 // Fase 4: estadísticas agregadas sobre muchas partidas analizadas.
 // Funciones puras (sin DOM) para poder probarlas por separado.
 import { judge, sideToMove, type Judgment } from './analysis';
+import { KINDS, type ErrorKind } from './errorType';
 import type { Evaluation } from './engine';
 import type { Outcome } from './chesscom';
 import { openingFamily, timeBefore, type ParsedGame } from './pgn';
@@ -69,6 +70,18 @@ export interface Stats {
   advantage: Record<Outcome, number>; // partidas en las que llegaste a ≥ ADVANTAGE, por resultado
   deficit: Record<Outcome, number>; // partidas en las que bajaste a ≤ 1 − ADVANTAGE, por resultado
   wasted: WastedGame[];
+  /** Tus errores por tipo: graves (??) y errores (?). */
+  kinds: Record<ErrorKind, { blunders: number; mistakes: number }>;
+  /** Errores graves del rival por tipo, para comparar. */
+  oppKinds: Record<ErrorKind, number>;
+  /** Tus errores graves de cada tipo, para abrirlos en el visor. */
+  examples: Record<ErrorKind, KindExample[]>;
+}
+
+export interface KindExample {
+  url: string;
+  ply: number; // posición justo después de tu jugada
+  label: string; // "23. Na5"
 }
 
 export type Who = 'mine' | 'opp' | 'none';
@@ -84,6 +97,7 @@ export interface WastedGame {
   escapePly: number; // posición justo después de la jugada con la que se escapó
   escapeMove: number;
   escapeSan: string;
+  escapeKind?: ErrorKind; // tipo de fallo de la jugada con la que se escapó (si fue ? o ??)
 }
 
 export interface Swing {
@@ -91,6 +105,7 @@ export interface Swing {
   peakPly: number;
   trough: number;
   escapePly?: number; // tras el pico: tu primer error (?) o error grave (??); si no hay, cuando bajas del 50%
+  escapeKind?: ErrorKind;
 }
 
 /** Pico y valle de tu probabilidad de victoria, y dónde se escapó la ventaja. */
@@ -104,15 +119,16 @@ export function swingOf(g: AnalyzedGame): Swing {
     if (v < trough) trough = v;
   }
   let escapePly: number | undefined;
+  let escapeKind: ErrorKind | undefined;
   for (let ply = peakPly + 1; ply < evals.length; ply++) {
     const j = judge(p.fens, p.sans, evals, ply);
-    if (j && j.mover === myColor && (j.severity === 'mistake' || j.severity === 'blunder')) { escapePly = ply; break; }
+    if (j && j.mover === myColor && (j.severity === 'mistake' || j.severity === 'blunder')) { escapePly = ply; escapeKind = j.kind; break; }
   }
   if (escapePly === undefined) {
     const k = evals.findIndex((e, i) => i > peakPly && mine(e) < 0.5);
     if (k !== -1) escapePly = k;
   }
-  return { peak, peakPly, trough, escapePly };
+  return { peak, peakPly, trough, escapePly, escapeKind };
 }
 const emptyOutcomes = (): Record<Outcome, number> => ({ win: 0, draw: 0, loss: 0 });
 
@@ -183,6 +199,9 @@ export function computeStats(list: AnalyzedGame[]): Stats {
     advantage: emptyOutcomes(),
     deficit: emptyOutcomes(),
     wasted: [],
+    kinds: Object.fromEntries(KINDS.map((k) => [k, { blunders: 0, mistakes: 0 }])) as Stats['kinds'],
+    oppKinds: Object.fromEntries(KINDS.map((k) => [k, 0])) as Stats['oppKinds'],
+    examples: Object.fromEntries(KINDS.map((k) => [k, [] as KindExample[]])) as Stats['examples'],
   };
   const openings = new Map<string, OpeningRow>();
   let blunders = 0;
@@ -205,12 +224,17 @@ export function computeStats(list: AnalyzedGame[]): Stats {
         const who: Who = j.mover === myColor ? 'mine' : 'opp';
         if (firstBy === 'none') firstBy = who;
         lastBy = who;
-        if (who === 'opp') oppGameBlunders++;
+        if (who === 'opp') { oppGameBlunders++; if (j.kind) st.oppKinds[j.kind]++; }
       }
       if (!j || j.mover !== myColor) continue;
       const moveNumber = Math.ceil(ply / 2);
       const isBlunder = j.severity === 'blunder';
       const isMistake = j.severity === 'mistake';
+      if (j.kind && isBlunder) {
+        st.kinds[j.kind].blunders++;
+        st.examples[j.kind].push({ url: g.url, ply, label: `${moveNumber}.${myColor === 'b' ? '..' : ''} ${p.sans[ply - 1]}` });
+      }
+      if (j.kind && isMistake) st.kinds[j.kind].mistakes++;
 
       const ph = st.byPhase[phaseOf(p.fens[ply - 1], moveNumber)];
       ph.moves++;
@@ -272,6 +296,7 @@ export function computeStats(list: AnalyzedGame[]): Stats {
           escapePly: sw.escapePly,
           escapeMove: Math.ceil(sw.escapePly / 2),
           escapeSan: p.sans[sw.escapePly - 1],
+          escapeKind: sw.escapeKind,
         });
       }
     }

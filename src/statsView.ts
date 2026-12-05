@@ -1,6 +1,7 @@
 // Pinta las estadísticas de la fase 4. Barras en HTML (anchos en %), sin librerías.
 import { median, per100, ADVANTAGE, type Rate, type Stats } from './stats';
 import type { Outcome } from './chesscom';
+import { KINDS, KIND_LABEL, KIND_HELP, type ErrorKind } from './errorType';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
@@ -42,13 +43,60 @@ function clockTable(s: Stats): string {
     <tbody>${rows}</tbody></table></div>`;
 }
 
+/** Barras por tipo de error: cuántos errores graves de cada tipo y qué parte del total son. */
+function kindRows(counts: Record<ErrorKind, number>, extra?: (k: ErrorKind) => string): string {
+  const total = KINDS.reduce((a, k) => a + counts[k], 0);
+  if (!total) return '<p class="empty">Ningún error grave.</p>';
+  const max = Math.max(...KINDS.map((k) => counts[k]));
+  return [...KINDS]
+    .filter((k) => counts[k] > 0)
+    .sort((a, b) => counts[b] - counts[a])
+    .map(
+      (k) => `<div class="bar wide" title="${esc(KIND_HELP[k])}">
+        <span class="bl">${KIND_LABEL[k]}</span>
+        <span class="bt"><span class="bf" style="width:${(counts[k] / max) * 100}%"></span></span>
+        <span class="bv">${pct(counts[k], total)}%</span>
+        <span class="bn">${counts[k]} de ${total}${extra ? extra(k) : ''}</span>
+      </div>`,
+    )
+    .join('');
+}
+
+function kindsBlock(s: Stats): string {
+  const mine = Object.fromEntries(KINDS.map((k) => [k, s.kinds[k].blunders])) as Record<ErrorKind, number>;
+  const total = KINDS.reduce((a, k) => a + mine[k], 0);
+  const small = total < SMALL ? ` <em class="warn">muestra pequeña (${total} errores graves)</em>` : '';
+  return `
+    <div class="cols">
+      <div>
+        <h3>Qué tipo de errores graves cometes${small}</h3>
+        ${kindRows(mine, (k) => { const m = s.kinds[k].mistakes; return m ? ` · además ${m} error${m === 1 ? '' : 'es'} (?)` : ''; })}
+      </div>
+      <div>
+        <h3>…y los de tu rival</h3>
+        ${kindRows(s.oppKinds)}
+      </div>
+      <div class="full">
+        <h3>Tus errores graves, uno a uno</h3>
+        ${KINDS.filter((k) => s.examples[k].length)
+          .sort((a, b) => s.examples[b].length - s.examples[a].length)
+          .map(
+            (k) => `<details class="examples"><summary>${KIND_LABEL[k]} (${s.examples[k].length})</summary>
+              <div>${s.examples[k].map((e) => `<button data-url="${esc(e.url)}" data-ply="${e.ply}">${esc(e.label)}</button>`).join('')}</div></details>`,
+          )
+          .join('')}
+      </div>
+      <p class="note full">Clasificado con reglas fijas a partir de la mejor respuesta del motor tras tu jugada, no por el motor en sí. El balance de material es aproximado (no mira clavadas ni cambios largos). "Táctica u otro" es lo que estas reglas no explican. Pasa el ratón por una barra para ver qué significa cada tipo.</p>
+    </div>`;
+}
+
 function swingBlock(s: Stats): string {
   const total = (r: Record<Outcome, number>) => r.win + r.draw + r.loss;
   const a = s.advantage, d = s.deficit;
   const na = total(a), nd = total(d);
   const list = s.wasted
     .map(
-      (w) => `<li><span>${w.outcome === 'loss' ? 'Derrota' : 'Tablas'} · llegaste al ${Math.round(w.peak * 100)}% en la jugada ${w.peakMove}; se escapó con <b>${w.escapeMove}. ${esc(w.escapeSan)}</b></span>
+      (w) => `<li><span>${w.outcome === 'loss' ? 'Derrota' : 'Tablas'} · llegaste al ${Math.round(w.peak * 100)}% en la jugada ${w.peakMove}; se escapó con <b>${w.escapeMove}. ${esc(w.escapeSan)}</b>${w.escapeKind ? ` · ${KIND_LABEL[w.escapeKind]}` : ''}</span>
         <button data-url="${esc(w.url)}" data-ply="${w.escapePly}">Ver</button></li>`,
     )
     .join('');
@@ -115,6 +163,8 @@ export function renderStats(el: HTMLElement, s: Stats): void {
       <div class="kpi"><b>${med !== undefined ? fmt(med, 0) : '–'}</b><span>jugada típica (mediana) de tu primer error grave</span></div>
       <div class="kpi"><b>${pct(s.lossesWithBlunder, s.losses)}%</b><span>de tus derrotas incluyen un error grave tuyo (${s.lossesWithBlunder}/${s.losses})</span></div>
     </div>
+
+    ${kindsBlock(s)}
 
     <div class="cols">
       <div>

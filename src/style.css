@@ -134,6 +134,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .bf { display: block; height: 100%; background: var(--blunder); border-radius: 7px; }
 .bv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bn { grid-column: 2 / 4; font-size: 12px; color: var(--muted); }
+.examples summary { cursor: pointer; padding: 6px 0; font-size: 14px; }
+.examples div { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
+.examples button { min-height: 32px; font-size: 13px; }
+.bar.wide { grid-template-columns: 15em minmax(0, 1fr) 3em; }
+@media (max-width: 560px) { .bar.wide { grid-template-columns: 9em minmax(0, 1fr) 3em; } }
 .warn { color: var(--mistake); font-style: normal; font-weight: 600; }
 .res3 { display: grid; gap: 4px; margin-bottom: 12px; font-size: 14px; }
 .stack3 { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }

@@ -5,6 +5,7 @@
 
 import { Chess } from 'chess.js';
 import type { Evaluation } from './engine';
+import { classifyError, type ErrorKind } from './errorType';
 
 export type Severity = 'inaccuracy' | 'mistake' | 'blunder';
 
@@ -37,6 +38,8 @@ export interface Judgment {
   loss: number; // caída de % de victoria para quien movió (0..1)
   severity?: Severity;
   bestSan?: string; // la jugada que proponía el motor en la posición anterior
+  kind?: ErrorKind; // tipo de fallo, solo para errores (?) y errores graves (??)
+  detail?: string; // explicación corta del tipo de fallo
 }
 
 /** Bando que mueve en una posición FEN. */
@@ -75,7 +78,13 @@ export function judge(
   const bestSan = before.best ? uciToSan(fens[ply - 1], before.best) : undefined;
   if (bestSan && bestSan === sans[ply - 1]) severity = undefined;
 
-  return { ply, mover, loss, severity, bestSan };
+  let kind: ErrorKind | undefined;
+  let detail: string | undefined;
+  if (severity === 'mistake' || severity === 'blunder') {
+    ({ kind, detail } = classifyError(fens[ply - 1], sans[ply - 1], fens[ply], before, after, bestSan));
+  }
+
+  return { ply, mover, loss, severity, bestSan, kind, detail };
 }
 
 export interface Summary {

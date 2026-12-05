@@ -8,6 +8,7 @@ import { getRecentGames, outcomeFor, type ChessComGame } from './chesscom';
 import { Engine, formatEval, type Evaluation } from './engine';
 import { renderBoard } from './board';
 import { judge, summarize, LABEL, SYMBOL, type Judgment, type Severity } from './analysis';
+import { KIND_LABEL } from './errorType';
 
 // ---------- Estado ----------
 interface Loaded {
@@ -187,7 +188,8 @@ function renderVerdict(j: Judgment | undefined) {
   el.className = `verdict sev-${j.severity}`;
   el.innerHTML = `
     <div><strong>${who}${esc(san)}${SYMBOL[j.severity]} · ${LABEL[j.severity]}</strong>
-      <span>Pierde ${Math.round(j.loss * 100)} puntos de % de victoria.${j.bestSan ? ` Mejor era <b>${esc(j.bestSan)}</b>.` : ''}</span></div>
+      <span>Pierde ${Math.round(j.loss * 100)} puntos de % de victoria.${j.bestSan ? ` Mejor era <b>${esc(j.bestSan)}</b>.` : ''}</span>
+      ${j.kind ? `<span><b>${KIND_LABEL[j.kind]}</b>${j.detail ? ` · ${esc(j.detail)}` : ''}</span>` : ''}</div>
     ${j.bestSan ? `<button id="seebest" data-ply="${j.ply - 1}">Ver la buena</button>` : ''}`;
 }
 

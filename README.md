@@ -35,6 +35,7 @@ npm run dev     # abre http://localhost:5173
 | Motor | `src/engine.ts` | Web Workers y el protocolo UCI (`position fen …`, `go depth …`) |
 | Tablero | `src/board.ts` | Pasar de la notación FEN a una cuadrícula 8×8 |
 | Clasificación de errores | `src/analysis.ts` | Medir errores por caída de % de victoria |
+| Tipo de error | `src/errorType.ts` | Deducir qué falló a partir de la respuesta del motor, con reglas fijas |
 | Caché | `src/cache.ts` | Guardar análisis en `localStorage` en formato compacto |
 | Estadísticas | `src/stats.ts` | Agregar datos con funciones puras, fáciles de probar |
 | Vista de estadísticas | `src/statsView.ts` | Barras y tablas en HTML sin librerías de gráficos |
@@ -54,6 +55,7 @@ npm run dev     # abre http://localhost:5173
 - **"Muestra pequeña"**: aviso con menos de 30 jugadas. Es orientativo, no un contraste estadístico.
 - **Puzzles**: vale la jugada del motor o cualquier otra que no pierda más de 10 puntos. Un puzzle queda dominado con 2 aciertos seguidos al primer intento. La promoción es siempre a dama.
 - **Profundidad**: a profundidad 8–10, el motor ve lo que importa a niveles bajos (piezas colgadas, mates cortos), pero se le pueden escapar errores sutiles.
+- **Tipo de error** (`errorType.ts`): para cada ? y ?? se mira la mejor respuesta del rival según el motor. Si da mate → *permitiste mate*; si gana 2 puntos de material o más → *pieza colgada* (la pieza que moviste), *amenaza no vista* (ya estaba atacada), *otra pieza sin defensa* o *cambio malo* (capturaste algo defendido). Si esa respuesta ataca a la vez dos piezas tuyas, o da jaque y ataca una → *ataque doble*. Si tú tenías mate o una pieza gratis y no la cogiste → *mate no visto* / *material gratis no capturado*. El resto → *táctica u otro*. El balance de material es aproximado: no mira clavadas ni cambios largos, y una amenaza que gana material una jugada más tarde (por ejemplo, un ataque a la dama) cae en *táctica u otro*. En las estadísticas, "Tus errores graves, uno a uno" abre cada caso en el visor para comprobar la clasificación.
 - Solo se cargan partidas de ajedrez estándar (no Chess960).
 - Stockfish tiene licencia **GPL-3.0**: si publicas la app, tu código también tendrá que ser GPL.
 
@@ -71,7 +73,7 @@ Comando de build: `npm run build`. Directorio de salida: `dist`. La carpeta `fun
 
 ### Ideas posibles (solo si sirven para mejorar, no por añadir)
 - Comparar las estadísticas por periodos (antes y después de cambiar tu forma de entrenar).
-- Clasificar el tipo de error (pieza colgada, mate no visto, cambio malo).
+- [x] Clasificar el tipo de error (pieza colgada, mate no visto, cambio malo).
 - Cargar los puzzles desde la caché sin tener que calcular antes las estadísticas.
 
 ## Cómo se hizo
