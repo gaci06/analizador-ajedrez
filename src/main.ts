@@ -313,6 +313,22 @@ async function runStats() {
   }
 }
 
+/** Lee un archivo .pgn. Si trae varias partidas, abre la primera y avisa. */
+async function openPgnFile(file: File) {
+  if (file.size > 2_000_000) {
+    setStatus('El archivo es demasiado grande para un PGN (máx. 2 MB).', true);
+    return;
+  }
+  const text = (await file.text()).trim();
+  const partes = text.split(/\r?\n\s*\r?\n(?=\[Event )/).filter((p) => p.trim());
+  if (!partes.length) {
+    setStatus('El archivo está vacío.', true);
+    return;
+  }
+  openPgn(partes[0], file.name.replace(/\.pgn$/i, ''), false, null);
+  if (partes.length > 1) setStatus(`El archivo tiene ${partes.length} partidas: abro la primera.`);
+}
+
 function setStatus(msg: string, error = false) {
   const el = $('status');
   el.textContent = msg;
@@ -336,6 +352,28 @@ function setStatus(msg: string, error = false) {
     const pgn = $<HTMLTextAreaElement>('pgn').value.trim();
     if (pgn) openPgn(pgn, 'Partida pegada', false, null);
   });
+  // Subir un archivo .pgn (botón o arrastrar y soltar)
+  const drop = $('drop');
+  $<HTMLInputElement>('pgnfile').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file) openPgnFile(file);
+    (e.target as HTMLInputElement).value = ''; // permite volver a elegir el mismo archivo
+  });
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) openPgnFile(file);
+  });
+
+  // ?user=nombre en la URL: carga directamente las partidas de ese usuario
+  const urlUser = new URLSearchParams(location.search).get('user')?.trim();
+  if (urlUser) {
+    $<HTMLInputElement>('user').value = urlUser;
+    $<HTMLFormElement>('form').requestSubmit();
+  }
   $('moves').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.mv');
     if (b) go(Number(b.dataset.ply));

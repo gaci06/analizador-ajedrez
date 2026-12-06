@@ -186,3 +186,13 @@ th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 .tfeedback.bad { background: rgb(200 55 45 / .35); }
 .train button:not(.primary) { background: rgb(255 255 255 / .1); color: #f4efe6; border-color: rgb(255 255 255 / .25); }
 @media (max-width: 760px) { .tarea { grid-template-columns: minmax(0, 1fr); } }
+
+/* Subida de archivo .pgn */
+.drop {
+  display: flex; align-items: center; gap: 12px;
+  margin: 12px 0; padding: 16px; cursor: pointer;
+  border: 2px dashed var(--line); border-radius: 10px;
+  transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over { border-color: currentColor; background: var(--panel); }
+.drop-icon { font-size: 1.4em; }

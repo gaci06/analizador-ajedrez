@@ -41,7 +41,12 @@
         </div>
         <div id="list" class="list"><p class="empty">Escribe tu usuario y carga tus partidas.</p></div>
         <details class="paste">
-          <summary>…o pega un PGN</summary>
+          <summary>…o sube o pega un PGN</summary>
+          <label id="drop" class="drop">
+            <input id="pgnfile" type="file" accept=".pgn,text/plain" hidden />
+            <span class="drop-icon" aria-hidden="true">⬆</span>
+            <span><strong>Elige un archivo .pgn</strong> o arrástralo aquí</span>
+          </label>
           <form id="pgnform">
             <textarea id="pgn" rows="6" placeholder="[Event &quot;Live Chess&quot;] 1. e4 e5 …"></textarea>
             <button type="submit">Analizar PGN</button>
