@@ -3,7 +3,7 @@
 export async function onRequest({ params }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path];
   const res = await fetch(`https://api.chess.com/${parts.join('/')}`, {
-    headers: { 'User-Agent': 'analizador-ajedrez/0.1 (uso personal)' },
+    headers: { 'User-Agent': 'analizador-ajedrez/0.1 (https://github.com/gaci06/analizador-ajedrez; gacif068@gmail.com)' },
   });
   return new Response(res.body, {
     status: res.status,
