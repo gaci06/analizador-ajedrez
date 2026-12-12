@@ -6,13 +6,18 @@
     <title>Analizador de ajedrez · tus partidas de Chess.com con Stockfish</title>
     <meta name="description" content="Analiza tus partidas de Chess.com con Stockfish en el navegador: errores, estadísticas y puzzles hechos con tus propios fallos." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#1f4d3a" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#11151d" />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
+    <nav class="topnav" aria-label="Navegación">
+      <a class="back" href="https://gonzalogacimartin.dev/#analizador">← <span>Volver al portfolio</span></a>
+      <span class="crumb">gonzalogacimartin.dev / <b>analizador-ajedrez</b></span>
+    </nav>
     <header class="band top">
+      <div class="inner">
       <h1>Analizador de partidas</h1>
+      <p class="lead">Carga tus partidas de Chess.com, analízalas con Stockfish dentro del navegador y entrena con tus propios errores.</p>
       <form id="form" class="row">
         <label class="field">Usuario de Chess.com
           <input id="user" autocomplete="username" required placeholder="tu_usuario" />
@@ -28,6 +33,7 @@
         <button class="primary" type="submit">Cargar partidas</button>
       </form>
       <p id="status" class="status" role="status"></p>
+      </div>
     </header>
 
     <main class="band layout">
@@ -152,6 +158,12 @@
         </div>
       </div>
     </section>
+    <footer class="band foot">
+      <div class="inner">
+        <span>Hecho por <a href="https://gonzalogacimartin.dev/">Gonzalo Gacimartin</a></span>
+        <span><a href="https://github.com/gaci06/analizador-ajedrez">Código (GPL-3.0)</a> · Stockfish 19 (GPL-3.0) · chess.js (BSD-2)</span>
+      </div>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
