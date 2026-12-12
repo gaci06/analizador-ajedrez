@@ -132,6 +132,18 @@ async function analyse() {
   }
 }
 
+/**
+ * Desplaza solo la lista para que se vea la jugada actual.
+ * scrollIntoView no vale aquí: también mueve la página entera y el tablero se sale de la pantalla.
+ */
+function keepVisible(list: HTMLElement, item: HTMLElement | null) {
+  if (!item) return;
+  const box = list.getBoundingClientRect();
+  const it = item.getBoundingClientRect();
+  if (it.top < box.top) list.scrollTop -= box.top - it.top;
+  else if (it.bottom > box.bottom) list.scrollTop += it.bottom - box.bottom;
+}
+
 function renderViewer() {
   if (!current) return;
   const ev = current.evals[ply];
@@ -160,7 +172,7 @@ function renderViewer() {
     html += `<button class="${cls}" data-ply="${p}">${esc(san)}${sev ? `<b>${SYMBOL[sev]}</b>` : ''}<small>${formatEval(current!.evals[p])}</small></button>`;
   });
   $('moves').innerHTML = html || '<p class="empty">La partida no tiene jugadas.</p>';
-  $('moves').querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  keepVisible($('moves'), $('moves').querySelector<HTMLElement>('.on'));
 
   renderVerdict(js[ply]);
   renderSummary(js);
